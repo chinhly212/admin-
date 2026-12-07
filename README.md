@@ -35,12 +35,7 @@ where email = 'admin@example.com';
 
 ## Triển khai GitHub Pages
 
-Workflow đã được thêm tại `.github/workflows/pages.yml`. Lần chạy đầu tiên báo lỗi ở bước **Configure Pages** vì GitHub Pages chưa được bật cho repository.
-
-Cần bật một lần:
-1. Mở [Settings → Pages của admin-](https://github.com/chinhly212/admin-/settings/pages).
-2. Trong **Build and deployment**, chọn **Source: GitHub Actions**.
-3. Chạy lại workflow trong tab **Actions** (Deploy ConTra Admin to GitHub Pages).
+Workflow đã được thêm tại `.github/workflows/pages.yml` và hiện thử tự bật GitHub Pages bằng `enablement: true`. Theo dõi [Actions](https://github.com/chinhly212/admin-/actions/workflows/pages.yml). Nếu bước Configure Pages vẫn báo lỗi, mở [Settings → Pages](https://github.com/chinhly212/admin-/settings/pages), chọn **Source: GitHub Actions**, rồi chạy lại workflow.
 
 Sau khi deploy thành công, trang sẽ ở: https://chinhly212.github.io/admin-/
 
