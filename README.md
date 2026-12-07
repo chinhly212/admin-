@@ -35,7 +35,14 @@ where email = 'admin@example.com';
 
 ## Triển khai GitHub Pages
 
-Repository Settings → Pages → Build and deployment → Source: GitHub Actions. Workflow `.github/workflows/pages.yml` sẽ deploy nội dung repository.
+Workflow đã được thêm tại `.github/workflows/pages.yml`. Lần chạy đầu tiên báo lỗi ở bước **Configure Pages** vì GitHub Pages chưa được bật cho repository.
+
+Cần bật một lần:
+1. Mở [Settings → Pages của admin-](https://github.com/chinhly212/admin-/settings/pages).
+2. Trong **Build and deployment**, chọn **Source: GitHub Actions**.
+3. Chạy lại workflow trong tab **Actions** (Deploy ConTra Admin to GitHub Pages).
+
+Sau khi deploy thành công, trang sẽ ở: https://chinhly212.github.io/admin-/
 
 ## Lưu ý tích hợp Android
 
