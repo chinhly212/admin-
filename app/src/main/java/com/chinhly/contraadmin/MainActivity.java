@@ -184,27 +184,6 @@ public class MainActivity extends Activity {
 
     private void grantPro() {
         showStatus("Chức năng cấp PRO tạm khóa trong chế độ thử nghiệm không đăng nhập.", true);
-        return;
-        setBusy(true, "Đang cấp PRO vĩnh viễn…");
-        executor.execute(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("account_id", selectedAccountId);
-                body.put("pro_forever", true);
-                body.put("granted_by", adminUserId);
-                request("POST", "/rest/v1/contra_entitlements?on_conflict=account_id", body, accessToken, false);
-                runOnUiThread(() -> {
-                    showStatus("Đã cấp PRO vĩnh viễn cho " + selectedAccountId, false);
-                    setBusy(false, null);
-                    lookupAccount();
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    setBusy(false, null);
-                    showStatus("Cấp PRO thất bại: " + e.getMessage(), true);
-                });
-            }
-        });
     }
 
     private JSONObject request(String method, String path, JSONObject body, String token, boolean arrayResponse) throws Exception {
