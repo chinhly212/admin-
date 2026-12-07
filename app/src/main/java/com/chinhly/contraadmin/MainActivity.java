@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private EditText emailInput;
     private EditText passwordInput;
     private EditText accountInput;
+    private EditText adminCodeInput;
     private TextView statusText;
     private TextView resultText;
     private Button grantButton;
@@ -90,6 +91,10 @@ public class MainActivity extends Activity {
         addHint(dashboard, "Tra cứu theo mã tài khoản hiện có và cấp PRO vĩnh viễn.");
         accountInput = edit("Mã định danh tài khoản", InputType.TYPE_CLASS_TEXT);
         dashboard.addView(accountInput, matchWrap());
+        adminCodeInput = edit("Mã quản trị cấp PRO (không phải mật khẩu đăng nhập)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        LinearLayout.LayoutParams codeParams = matchWrap();
+        codeParams.topMargin = dp(10);
+        dashboard.addView(adminCodeInput, codeParams);
         lookupButton = button("Kiểm tra tài khoản", false);
         LinearLayout.LayoutParams lookupParams = matchWrap();
         lookupParams.topMargin = dp(12);
@@ -102,12 +107,15 @@ public class MainActivity extends Activity {
         resultText.setPadding(0, dp(20), 0, dp(10));
         dashboard.addView(resultText, matchWrap());
 
-        grantButton = button("Cấp PRO sẽ mở sau khi hoàn tất đăng nhập", false);
-        dashboard.addView(grantButton, matchWrap());
+        grantButton = button("Cấp PRO vĩnh viễn", true);
+        LinearLayout.LayoutParams grantParams = matchWrap();
+        grantParams.topMargin = dp(10);
+        dashboard.addView(grantButton, grantParams);
         grantButton.setEnabled(false);
+        grantButton.setOnClickListener(v -> grantPro());
 
         statusText = new TextView(this);
-        statusText.setText("Chế độ thử nghiệm · Tra cứu chỉ đọc · Đăng nhập tạm tắt");
+        statusText.setText("Chế độ thử nghiệm · Không cần đăng nhập · Cấp PRO có mã quản trị");
         statusText.setTextSize(13);
         statusText.setTextColor(Color.rgb(113, 113, 122));
         statusText.setPadding(dp(2), dp(16), dp(2), 0);
@@ -168,8 +176,8 @@ public class MainActivity extends Activity {
                 String grantedAt = rows.length() > 0 ? rows.getJSONObject(0).optString("granted_at", "—") : "Chưa cấp";
                 runOnUiThread(() -> {
                     resultText.setText("ID: " + id + "\nTrạng thái: " + (isPro ? "PRO VĨNH VIỄN" : "FREE") + "\nNgày cấp: " + grantedAt);
-                    grantButton.setEnabled(false);
-                    grantButton.setText(isPro ? "Tài khoản đã có PRO vĩnh viễn" : "Cấp PRO sẽ mở sau khi hoàn tất đăng nhập");
+                    grantButton.setEnabled(!isPro);
+                    grantButton.setText(isPro ? "Tài khoản đã có PRO vĩnh viễn" : "Cấp PRO vĩnh viễn");
                     showStatus(isPro ? "Tài khoản đã có PRO." : "Đã tìm thấy tài khoản để cấp PRO.", false);
                     setBusy(false, null);
                 });
@@ -183,7 +191,64 @@ public class MainActivity extends Activity {
     }
 
     private void grantPro() {
-        showStatus("Chức năng cấp PRO tạm khóa trong chế độ thử nghiệm không đăng nhập.", true);
+        String id = selectedAccountId;
+        String adminCode = adminCodeInput.getText().toString();
+        if (id == null || id.isEmpty()) {
+            showStatus("Hãy kiểm tra tài khoản trước khi cấp PRO.", true);
+            return;
+        }
+        if (adminCode.length() < 20) {
+            showStatus("Nhập mã quản trị hợp lệ để cấp PRO.", true);
+            return;
+        }
+        setBusy(true, "Đang cấp PRO vĩnh viễn…");
+        executor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(SUPABASE_URL + "/functions/v1/contra-admin-grant-pro");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("apikey", SUPABASE_KEY);
+                connection.setRequestProperty("x-admin-grant-secret", adminCode);
+                connection.setRequestProperty("Content-Type", "application/json");
+                JSONObject body = new JSONObject();
+                body.put("account_id", id);
+                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream output = connection.getOutputStream()) { output.write(bytes); }
+                int code = connection.getResponseCode();
+                InputStream stream = code >= 200 && code < 300 ? connection.getInputStream() : connection.getErrorStream();
+                StringBuilder responseText = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) responseText.append(line);
+                    }
+                }
+                if (code < 200 || code >= 300) {
+                    String detail = "HTTP " + code;
+                    try { detail = new JSONObject(responseText.toString()).optString("error", detail); } catch (Exception ignored) { }
+                    throw new Exception(detail);
+                }
+                JSONObject response = new JSONObject(responseText.toString());
+                if (!response.optBoolean("ok")) throw new Exception("Máy chủ chưa xác nhận cấp PRO.");
+                runOnUiThread(() -> {
+                    adminCodeInput.setText("");
+                    showStatus("Đã cấp PRO vĩnh viễn cho " + id + ".", false);
+                    setBusy(false, null);
+                    lookupAccount();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    setBusy(false, null);
+                    showStatus("Cấp PRO thất bại: " + e.getMessage(), true);
+                });
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private JSONObject request(String method, String path, JSONObject body, String token, boolean arrayResponse) throws Exception {
