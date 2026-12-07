@@ -180,9 +180,9 @@ public class MainActivity extends Activity {
         executor.execute(() -> {
             try {
                 String encoded = URLEncoder.encode(id, "UTF-8");
-                JSONArray rows = new JSONArray(request("GET",
+                JSONArray rows = request("GET",
                         "/rest/v1/contra_entitlements?select=account_id,pro_forever,granted_at&account_id=eq." + encoded,
-                        null, accessToken, true).toString());
+                        null, accessToken, true).getJSONArray("rows");
                 boolean isPro = rows.length() > 0 && rows.getJSONObject(0).optBoolean("pro_forever");
                 String grantedAt = rows.length() > 0 ? rows.getJSONObject(0).optString("granted_at", "—") : "Chưa cấp";
                 runOnUiThread(() -> {
