@@ -79,24 +79,12 @@ public class MainActivity extends Activity {
         subtitle.setPadding(0, dp(5), 0, dp(25));
         root.addView(subtitle);
 
+        // Temporary test mode: no sign-in screen. Public read-only lookup remains available.
         loginPanel = panel();
-        root.addView(loginPanel, matchWrap());
-        addTitle(loginPanel, "Đăng nhập Admin");
-        addHint(loginPanel, "Dùng tài khoản quản trị đã được cấp role admin trong Supabase.");
-        emailInput = edit("Email", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        loginPanel.addView(emailInput, matchWrap());
-        passwordInput = edit("Mật khẩu", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        LinearLayout.LayoutParams passParams = matchWrap();
-        passParams.topMargin = dp(12);
-        loginPanel.addView(passwordInput, passParams);
-        Button login = button("Đăng nhập", true);
-        LinearLayout.LayoutParams loginParams = matchWrap();
-        loginParams.topMargin = dp(18);
-        loginPanel.addView(login, loginParams);
-        login.setOnClickListener(v -> login());
+        loginPanel.setVisibility(View.GONE);
 
         dashboard = panel();
-        dashboard.setVisibility(View.GONE);
+        dashboard.setVisibility(View.VISIBLE);
         root.addView(dashboard, matchWrap());
         addTitle(dashboard, "Quản lý PRO");
         addHint(dashboard, "Tra cứu theo mã tài khoản hiện có và cấp PRO vĩnh viễn.");
@@ -114,19 +102,12 @@ public class MainActivity extends Activity {
         resultText.setPadding(0, dp(20), 0, dp(10));
         dashboard.addView(resultText, matchWrap());
 
-        grantButton = button("Cấp PRO vĩnh viễn", true);
+        grantButton = button("Cấp PRO sẽ mở sau khi hoàn tất đăng nhập", false);
         dashboard.addView(grantButton, matchWrap());
         grantButton.setEnabled(false);
-        grantButton.setOnClickListener(v -> grantPro());
-
-        Button logout = button("Đăng xuất", false);
-        LinearLayout.LayoutParams logoutParams = matchWrap();
-        logoutParams.topMargin = dp(12);
-        dashboard.addView(logout, logoutParams);
-        logout.setOnClickListener(v -> logout());
 
         statusText = new TextView(this);
-        statusText.setText("Chưa đăng nhập");
+        statusText.setText("Chế độ thử nghiệm · Tra cứu chỉ đọc · Đăng nhập tạm tắt");
         statusText.setTextSize(13);
         statusText.setTextColor(Color.rgb(113, 113, 122));
         statusText.setPadding(dp(2), dp(16), dp(2), 0);
@@ -187,8 +168,8 @@ public class MainActivity extends Activity {
                 String grantedAt = rows.length() > 0 ? rows.getJSONObject(0).optString("granted_at", "—") : "Chưa cấp";
                 runOnUiThread(() -> {
                     resultText.setText("ID: " + id + "\nTrạng thái: " + (isPro ? "PRO VĨNH VIỄN" : "FREE") + "\nNgày cấp: " + grantedAt);
-                    grantButton.setEnabled(!isPro);
-                    grantButton.setText(isPro ? "Đã có PRO vĩnh viễn" : "Cấp PRO vĩnh viễn");
+                    grantButton.setEnabled(false);
+                    grantButton.setText(isPro ? "Tài khoản đã có PRO vĩnh viễn" : "Cấp PRO sẽ mở sau khi hoàn tất đăng nhập");
                     showStatus(isPro ? "Tài khoản đã có PRO." : "Đã tìm thấy tài khoản để cấp PRO.", false);
                     setBusy(false, null);
                 });
@@ -202,10 +183,8 @@ public class MainActivity extends Activity {
     }
 
     private void grantPro() {
-        if (accessToken == null || selectedAccountId == null) {
-            showStatus("Hãy đăng nhập và kiểm tra tài khoản trước.", true);
-            return;
-        }
+        showStatus("Chức năng cấp PRO tạm khóa trong chế độ thử nghiệm không đăng nhập.", true);
+        return;
         setBusy(true, "Đang cấp PRO vĩnh viễn…");
         executor.execute(() -> {
             try {
@@ -339,9 +318,7 @@ public class MainActivity extends Activity {
         if (message != null) showStatus(message, false);
         if (lookupButton != null) lookupButton.setEnabled(!busy);
         if (grantButton != null && busy) grantButton.setEnabled(false);
-        if (busy && loginPanel.getVisibility() == View.VISIBLE) {
-            // The login button remains visible; repeated requests are prevented by the busy status.
-        }
+        // Sign-in is intentionally disabled in temporary test mode.
     }
 
     private LinearLayout.LayoutParams matchWrap() {
