@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         root.addView(brand, matchWrap());
         TextView subtitle = new TextView(this);
-        subtitle.setText("QUẢN TRỊ QUYỀN TRUY CẬP");
+        subtitle.setText("QUẢN TRỊ PRO TEXT TO SPEECH");
         subtitle.setTextSize(11);
         subtitle.setTextColor(Color.rgb(113, 113, 122));
         subtitle.setPadding(0, dp(5), 0, dp(25));
@@ -87,8 +87,8 @@ public class MainActivity extends Activity {
         dashboard = panel();
         dashboard.setVisibility(View.VISIBLE);
         root.addView(dashboard, matchWrap());
-        addTitle(dashboard, "Quản lý PRO");
-        addHint(dashboard, "Tra cứu theo mã tài khoản hiện có và cấp PRO vĩnh viễn.");
+        addTitle(dashboard, "Quản lý PRO Text To Speech");
+        addHint(dashboard, "Tra cứu mã tài khoản và cấp quyền Text To Speech PRO vĩnh viễn.");
         accountInput = edit("Mã định danh tài khoản", InputType.TYPE_CLASS_TEXT);
         dashboard.addView(accountInput, matchWrap());
         adminCodeInput = edit("Mã quản trị cấp PRO (không phải mật khẩu đăng nhập)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         resultText.setPadding(0, dp(20), 0, dp(10));
         dashboard.addView(resultText, matchWrap());
 
-        grantButton = button("Cấp PRO vĩnh viễn", true);
+        grantButton = button("Cấp PRO TTS vĩnh viễn", true);
         LinearLayout.LayoutParams grantParams = matchWrap();
         grantParams.topMargin = dp(10);
         dashboard.addView(grantButton, grantParams);
@@ -175,10 +175,10 @@ public class MainActivity extends Activity {
                 boolean isPro = rows.length() > 0 && rows.getJSONObject(0).optBoolean("pro_forever");
                 String grantedAt = rows.length() > 0 ? rows.getJSONObject(0).optString("granted_at", "—") : "Chưa cấp";
                 runOnUiThread(() -> {
-                    resultText.setText("ID: " + id + "\nTrạng thái: " + (isPro ? "PRO VĨNH VIỄN" : "FREE") + "\nNgày cấp: " + grantedAt);
+                    resultText.setText("ID: " + id + "\nTrạng thái: " + (isPro ? "PRO TTS VĨNH VIỄN" : "FREE") + "\nNgày cấp: " + grantedAt);
                     grantButton.setEnabled(!isPro);
-                    grantButton.setText(isPro ? "Tài khoản đã có PRO vĩnh viễn" : "Cấp PRO vĩnh viễn");
-                    showStatus(isPro ? "Tài khoản đã có PRO." : "Đã tìm thấy tài khoản để cấp PRO.", false);
+                    grantButton.setText(isPro ? "Đã có PRO TTS vĩnh viễn" : "Cấp PRO TTS vĩnh viễn");
+                    showStatus(isPro ? "Tài khoản đã có PRO Text To Speech." : "Đã tìm thấy tài khoản để cấp PRO Text To Speech.", false);
                     setBusy(false, null);
                 });
             } catch (Exception e) {
@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
                 if (!response.optBoolean("ok")) throw new Exception("Máy chủ chưa xác nhận cấp PRO.");
                 runOnUiThread(() -> {
                     adminCodeInput.setText("");
-                    showStatus("Đã cấp PRO vĩnh viễn cho " + id + ".", false);
+                    showStatus("Đã cấp PRO Text To Speech vĩnh viễn cho " + id + ".", false);
                     setBusy(false, null);
                     lookupAccount();
                 });
