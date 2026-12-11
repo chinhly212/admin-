@@ -61,3 +61,12 @@ Workflow: https://github.com/chinhly212/admin-/actions/workflows/pages.yml
 ## Android Admin APK
 
 Native Android app source ở `app/` (package `com.chinhly.contraadmin`). Workflow build: https://github.com/chinhly212/admin-/actions/workflows/android-apk.yml.
+
+
+## Chính sách quyền hiện hành (2026-12-11)
+
+- Chỉ Text To Speech là tính năng PRO. Các chức năng còn lại của ConTra là FREE.
+- Nhóm quyền PRO gồm VieNeu TTS (`tts_vieneu`), tạo giọng từ mẫu (`voice_cloning`) và tải/quản lý model giọng (`voice_model_download`).
+- PRO 7 ngày, 30 ngày, 90 ngày và PRO vĩnh viễn có cùng quyền lợi TTS; chỉ thời hạn khác nhau.
+- Trang Admin hiển thị quyền lợi gói trực tiếp từ `contra_plan_features`; không tự suy diễn quyền lợi từ tên gói.
+- Thao tác cấp PRO vĩnh viễn trong Admin chỉ cấp entitlement PRO, và bộ quyền hiệu lực được backend giới hạn theo mapping PRO hiện hành (Text To Speech).
