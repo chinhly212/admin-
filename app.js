@@ -1,120 +1,25 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
-
-const SUPABASE_URL = "https://sfibzrpvfbvscbghbnjv.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Bsm_P8Cs6Nt32ajDPImNZw_lFOyd2dS";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-
-const $ = (id) => document.getElementById(id);
-let currentUser = null;
-let selectedAccountId = null;
-
-function message(id, text, type = "") {
-  const el = $(id);
-  el.textContent = text;
-  el.className = "message " + type;
-}
-function setConnected(text, ok = false) {
-  $("connection").textContent = text;
-  $("connection").className = "status " + (ok ? "online" : "");
-}
-function showLogin() {
-  $("loginPanel").hidden = false;
-  $("dashboard").hidden = true;
-  setConnected("Chưa đăng nhập");
-}
-function showDashboard(user) {
-  currentUser = user;
-  $("loginPanel").hidden = true;
-  $("dashboard").hidden = false;
-  setConnected("Đã kết nối", true);
-}
-async function refreshSession() {
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw error;
-  const user = data.session?.user;
-  if (!user) return showLogin();
-  if (user.app_metadata?.role !== "admin") {
-    await supabase.auth.signOut();
-    showLogin();
-    message("loginMessage", "Tài khoản chưa được cấp quyền Admin.", "error");
-    return;
-  }
-  showDashboard(user);
-}
-$("loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  message("loginMessage", "Đang đăng nhập…");
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-  if (error) return message("loginMessage", error.message, "error");
-  if (data.user?.app_metadata?.role !== "admin") {
-    await supabase.auth.signOut();
-    return message("loginMessage", "Tài khoản này không có quyền Admin.", "error");
-  }
-  message("loginMessage", "");
-  showDashboard(data.user);
-});
-$("logout").addEventListener("click", async () => {
-  await supabase.auth.signOut();
-  selectedAccountId = null;
-  $("result").hidden = true;
-  showLogin();
-});
-$("lookup").addEventListener("click", lookupAccount);
-$("accountId").addEventListener("keydown", (event) => {
-  if (event.key === "Enter") lookupAccount();
-});
-async function lookupAccount() {
-  const id = $("accountId").value.trim();
-  if (!id) return message("actionMessage", "Vui lòng nhập mã tài khoản.", "error");
-  selectedAccountId = id;
-  $("result").hidden = true;
-  message("actionMessage", "Đang kiểm tra tài khoản…");
-  const { data, error } = await supabase
-    .from("contra_entitlements")
-    .select("account_id,pro_forever,granted_at")
-    .eq("account_id", id)
-    .maybeSingle();
-  if (error) return message("actionMessage", "Không thể kiểm tra: " + error.message, "error");
-  $("resultId").textContent = id;
-  const isPro = data?.pro_forever === true;
-  $("proBadge").textContent = isPro ? "PRO vĩnh viễn" : "Chưa có PRO";
-  $("proBadge").className = "badge " + (isPro ? "active" : "");
-  $("proValue").textContent = isPro ? "PRO VĨNH VIỄN" : "FREE";
-  $("grantedAt").textContent = data?.granted_at ? new Date(data.granted_at).toLocaleString("vi-VN") : "Chưa cấp";
-  $("grant").disabled = isPro;
-  $("grant").textContent = isPro ? "Đã có PRO vĩnh viễn" : "Cấp PRO vĩnh viễn";
-  $("result").hidden = false;
-  message("actionMessage", isPro ? "Tài khoản đã có quyền PRO vĩnh viễn." : "Đã tìm thấy mã tài khoản. Có thể cấp PRO.", "success");
-}
-$("grant").addEventListener("click", async () => {
-  if (!currentUser || currentUser.app_metadata?.role !== "admin") {
-    return message("actionMessage", "Phiên quản trị không hợp lệ. Vui lòng đăng nhập lại.", "error");
-  }
-  if (!selectedAccountId) return message("actionMessage", "Chưa chọn tài khoản.", "error");
-  if (!window.confirm("Cấp PRO vĩnh viễn cho " + selectedAccountId + "?")) return;
-  $("grant").disabled = true;
-  message("actionMessage", "Đang cấp quyền PRO…");
-  const { error } = await supabase.from("contra_entitlements").upsert({
-    account_id: selectedAccountId,
-    pro_forever: true,
-    granted_by: currentUser.id
-  }, { onConflict: "account_id" });
-  if (error) {
-    $("grant").disabled = false;
-    return message("actionMessage", "Cấp quyền thất bại: " + error.message, "error");
-  }
-  message("actionMessage", "Đã cấp PRO vĩnh viễn thành công.", "success");
-  await lookupAccount();
-});
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (!session) showLogin();
-});
-refreshSession().catch((error) => {
-  showLogin();
-  message("loginMessage", "Không thể kết nối Supabase: " + error.message, "error");
-});
+const SUPABASE_URL="https://sfibzrpvfbvscbghbnjv.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Bsm_P8Cs6Nt32ajDPImNZw_lFOyd2dS";
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id); let currentUser=null,selectedAccountId=null,featureCatalog=[];
+function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="message "+type;}
+function setConnected(text,ok=false){$("connection").textContent=text;$("connection").className="status "+(ok?"online":"");}
+function showLogin(){$("loginPanel").hidden=false;$("dashboard").hidden=true;setConnected("Chưa đăng nhập");}
+function showDashboard(user){currentUser=user;$("loginPanel").hidden=true;$("dashboard").hidden=false;setConnected("Đã kết nối",true);}
+async function refreshSession(){const {data,error}=await supabase.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user)return showLogin();if(user.app_metadata?.role!=="admin"){await supabase.auth.signOut();showLogin();message("loginMessage","Tài khoản chưa được cấp quyền Admin.","error");return;}showDashboard(user);await Promise.all([loadFeatureCatalog(),loadPromos()]);}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();message("loginMessage","Đang đăng nhập…");const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)return message("loginMessage",error.message,"error");if(data.user?.app_metadata?.role!=="admin"){await supabase.auth.signOut();return message("loginMessage","Tài khoản này không có quyền Admin.","error");}message("loginMessage","");showDashboard(data.user);await Promise.all([loadFeatureCatalog(),loadPromos()]);});
+$("logout").addEventListener("click",async()=>{await supabase.auth.signOut();selectedAccountId=null;$("result").hidden=true;showLogin();});
+$("lookup").addEventListener("click",lookupAccount);$("accountId").addEventListener("keydown",e=>{if(e.key==="Enter")lookupAccount();});
+async function lookupAccount(){const id=$("accountId").value.trim();if(!id)return message("actionMessage","Vui lòng nhập mã tài khoản.","error");selectedAccountId=id;$("result").hidden=true;message("actionMessage","Đang kiểm tra tài khoản…");const {data,error}=await supabase.from("contra_entitlements").select("account_id,pro_forever,granted_at,expires_at,plan_code").eq("account_id",id).maybeSingle();if(error)return message("actionMessage","Không thể kiểm tra: "+error.message,"error");$("resultId").textContent=id;const isForever=data?.pro_forever===true;const active=isForever||(data?.expires_at&&new Date(data.expires_at)>new Date());$("proBadge").textContent=isForever?"PRO vĩnh viễn":active?(data.plan_code||"PRO có thời hạn"):"FREE";$("proBadge").className="badge "+(active?"active":"");$("proValue").textContent=isForever?"PRO VĨNH VIỄN":active?(data.plan_code||"PRO có thời hạn"):"FREE";$("grantedAt").textContent=data?.granted_at?new Date(data.granted_at).toLocaleString("vi-VN"):"Chưa cấp";$("grant").disabled=isForever;$("grant").textContent=isForever?"Đã có PRO vĩnh viễn":"Cấp PRO vĩnh viễn";$("result").hidden=false;message("actionMessage",active?"Tài khoản đang có quyền PRO.":"Đã tìm thấy tài khoản. Có thể cấp PRO.","success");}
+$("grant").addEventListener("click",async()=>{if(!currentUser||currentUser.app_metadata?.role!=="admin")return message("actionMessage","Phiên quản trị không hợp lệ.","error");if(!selectedAccountId)return message("actionMessage","Chưa chọn tài khoản.","error");if(!confirm("Cấp PRO vĩnh viễn cho "+selectedAccountId+"?"))return;$("grant").disabled=true;message("actionMessage","Đang cấp quyền PRO…");const {error}=await supabase.from("contra_entitlements").upsert({account_id:selectedAccountId,pro_forever:true,granted_by:currentUser.id,plan_code:"PRO_90D",expires_at:null},{onConflict:"account_id"});if(error){$("grant").disabled=false;return message("actionMessage","Cấp quyền thất bại: "+error.message,"error");}message("actionMessage","Đã cấp PRO vĩnh viễn thành công.","success");await lookupAccount();});
+function selectedFeatures(){return [...document.querySelectorAll('input[name="promoFeature"]:checked')].map(x=>x.value);}
+function renderFeatureCatalog(){const box=$("featureList");box.replaceChildren();if(!featureCatalog.length){box.textContent="Danh mục tính năng trống.";return;}for(const f of featureCatalog){const label=document.createElement("label");label.className="feature-choice";const input=document.createElement("input");input.type="checkbox";input.name="promoFeature";input.value=f.feature_key;const span=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=f.display_name;small.textContent=f.description||f.feature_key;span.append(strong,small);label.append(input,span);box.append(label);}}
+async function loadFeatureCatalog(){const {data,error}=await supabase.from("contra_feature_catalog").select("feature_key,display_name,description").eq("is_active",true).order("display_name");if(error)return message("promoMessage","Không tải được danh mục tính năng: "+error.message,"error");featureCatalog=data||[];renderFeatureCatalog();updatePromoMode();}
+function updatePromoMode(){const feature=$("promoType").value==="features";$("featureOptions").hidden=!feature;$("planOptions").hidden=feature;updatePreview();}
+function updatePreview(){const days=Math.max(1,Number($("promoDays").value||1)),amount=Math.max(0,Number($("promoAmount").value||0));let rights;if($("promoType").value==="features"){const keys=selectedFeatures();rights=keys.length?keys.map(k=>featureCatalog.find(f=>f.feature_key===k)?.display_name||k).join(", "):"Chưa chọn tính năng";}else{const p=$("promoPlan").value;rights=p==="PRO_90D"?"Toàn bộ PRO":p==="PRO_30D"?"PRO mở rộng (theo cấu hình gói)":p==="PRO_7D"?"PRO cơ bản (theo cấu hình gói)":"Quyền FREE / gói tùy chỉnh";}$("promoPreview").textContent="Xem trước: "+rights+" · "+days+" ngày · Giá trị "+amount.toLocaleString("vi-VN")+"đ.";}
+$("promoType").addEventListener("change",updatePromoMode);$("promoPlan").addEventListener("change",updatePreview);["promoDays","promoAmount"].forEach(id=>$(id).addEventListener("input",updatePreview));$("featureList").addEventListener("change",updatePreview);
+$("generateCode").addEventListener("click",()=>{const b=new Uint8Array(8);crypto.getRandomValues(b);$("promoCode").value="CT-"+[...b].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();});
+$("promoForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser||currentUser.app_metadata?.role!=="admin")return message("promoMessage","Phiên Admin không hợp lệ.","error");const code=$("promoCode").value.trim().toUpperCase().replace(/\s+/g,""),type=$("promoType").value,features=selectedFeatures(),days=Number($("promoDays").value),amount=Number($("promoAmount").value),max=Number($("promoMax").value),per=Number($("promoPerAccount").value);if(!/^[A-Z0-9_-]{3,40}$/.test(code))return message("promoMessage","Mã gồm chữ in hoa, số, dấu gạch ngang hoặc gạch dưới (3–40 ký tự).","error");if(!Number.isInteger(days)||days<1||days>3650||!Number.isInteger(amount)||amount<0||!Number.isInteger(max)||max<1||!Number.isInteger(per)||per<1)return message("promoMessage","Kiểm tra thời hạn, giá trị và giới hạn lượt đổi.","error");if(type==="features"&&!features.length)return message("promoMessage","Hãy chọn ít nhất một tính năng.","error");const local=$("promoValidUntil").value;const row={code,entitlement_type:type,feature_keys:type==="features"?features:[],plan_code:type==="plan"?$("promoPlan").value:null,duration_days:days,amount_vnd:amount,max_redemptions:max,max_per_account:per,valid_until:local?new Date(local).toISOString():null,created_by:currentUser.id};$("savePromo").disabled=true;message("promoMessage","Đang lưu mã…");const {error}=await supabase.from("contra_promo_codes").insert(row);$("savePromo").disabled=false;if(error)return message("promoMessage","Lưu mã thất bại: "+error.message,"error");$("promoCode").value=code;message("promoMessage","Đã lưu mã "+code+".","success");await loadPromos();});
+async function loadPromos(){const box=$("promoTable");box.textContent="Đang tải…";const {data,error}=await supabase.from("contra_promo_codes").select("code,entitlement_type,feature_keys,plan_code,duration_days,amount_vnd,max_redemptions,redeemed_count,is_active,valid_until,created_at").order("created_at",{ascending:false}).limit(100);if(error){box.textContent="Không tải được danh sách mã: "+error.message;return;}box.replaceChildren();if(!data?.length){box.textContent="Chưa có mã khuyến mãi.";return;}for(const item of data){const row=document.createElement("article");row.className="promo-row";const main=document.createElement("div"),code=document.createElement("strong"),detail=document.createElement("small");code.textContent=item.code;const rights=item.entitlement_type==="features"?item.feature_keys.join(", "):item.plan_code==="PRO_90D"?"Toàn bộ PRO":item.plan_code;detail.textContent=rights+" · "+item.duration_days+" ngày · "+item.redeemed_count+"/"+item.max_redemptions+" lượt";main.append(code,detail);const actions=document.createElement("div");actions.className="promo-actions";const copy=document.createElement("button");copy.className="secondary";copy.textContent="Sao chép";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.code);message("promoMessage","Đã sao chép "+item.code,"success");}catch{message("promoMessage","Không sao chép tự động được. Mã: "+item.code,"error");}});const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=item.is_active?"Tắt mã":"Bật mã";toggle.addEventListener("click",async()=>{toggle.disabled=true;const {error:updateError}=await supabase.from("contra_promo_codes").update({is_active:!item.is_active}).eq("code",item.code);if(updateError)message("promoMessage","Không cập nhật được: "+updateError.message,"error");await loadPromos();});actions.append(copy,toggle);row.append(main,actions);box.append(row);}}
+$("reloadPromos").addEventListener("click",loadPromos);supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});refreshSession().catch(error=>{showLogin();message("loginMessage","Không thể kết nối Supabase: "+error.message,"error");});
