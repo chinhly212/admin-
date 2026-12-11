@@ -70,3 +70,12 @@ Native Android app source ở `app/` (package `com.chinhly.contraadmin`). Workfl
 - PRO 7 ngày, 30 ngày, 90 ngày và PRO vĩnh viễn có cùng quyền lợi TTS; chỉ thời hạn khác nhau.
 - Trang Admin hiển thị quyền lợi gói trực tiếp từ `contra_plan_features`; không tự suy diễn quyền lợi từ tên gói.
 - Thao tác cấp PRO vĩnh viễn trong Admin chỉ cấp entitlement PRO, và bộ quyền hiệu lực được backend giới hạn theo mapping PRO hiện hành (Text To Speech).
+
+
+## Chính sách quyền PRO mới nhất
+
+- Chỉ Text To Speech là PRO; trình biên tập video, dịch màn hình/OCR/phụ đề, tải video và mọi chức năng khác là FREE.
+- Admin chỉ được tạo mã cấp trực tiếp các quyền TTS: `tts_vieneu`, `voice_cloning`, `voice_model_download`.
+- Edge Function `contra-admin-promo` kiểm tra allowlist TTS phía máy chủ; không chỉ dựa vào bộ lọc giao diện.
+- Các gói PRO 7/30/90 ngày và PRO vĩnh viễn có cùng quyền lợi TTS; chỉ thời hạn khác nhau.
+- Quy tắc này thay thế mọi mô tả cũ về việc Admin có thể cấp mã mở tùy ý các feature key.
