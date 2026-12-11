@@ -18,9 +18,40 @@
       <p id="loginMessage" class="message" role="status"></p>
     </section>
     <section id="dashboard" hidden>
-      <div class="welcome"><div><div class="eyebrow">TỔNG QUAN</div><h1>Quản lý quyền PRO</h1><p class="muted">Cấp quyền PRO vĩnh viễn cho tài khoản ConTra.</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
-      <div class="panel search-panel"><label for="accountId">Mã định danh tài khoản</label><div class="search-row"><input id="accountId" autocomplete="off" placeholder="Ví dụ: VT-8393-F5E5-42C07F"><button id="lookup" class="secondary">Kiểm tra</button></div><p class="hint">Nhập chính xác ID tài khoản. Không cần mật khẩu của người dùng.</p></div>
-      <div id="result" class="panel result-panel" hidden><div class="result-head"><div><div class="eyebrow">TÀI KHOẢN</div><h2 id="resultId">—</h2></div><span id="proBadge" class="badge">Chưa có PRO</span></div><div class="detail"><span>Quyền hiện tại</span><strong id="proValue">FREE</strong></div><div class="detail"><span>Ngày cấp</span><strong id="grantedAt">—</strong></div><button id="grant" class="primary">Cấp PRO vĩnh viễn</button><p class="hint">Quyền PRO vĩnh viễn không có ngày hết hạn. Trang này không có chức năng thu hồi.</p></div>
+      <div class="welcome"><div><div class="eyebrow">TỔNG QUAN</div><h1>Quản lý ConTra</h1><p class="muted">Quản lý quyền tài khoản và mã khuyến mãi.</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
+      <div class="panel search-panel"><h2>Quyền tài khoản</h2><label for="accountId">Mã định danh tài khoản</label><div class="search-row"><input id="accountId" autocomplete="off" placeholder="Ví dụ: VT-8393-F5E5-42C07F"><button id="lookup" class="secondary">Kiểm tra</button></div><p class="hint">Nhập chính xác ID tài khoản. Không cần mật khẩu của người dùng.</p></div>
+      <div id="result" class="panel result-panel" hidden><div class="result-head"><div><div class="eyebrow">TÀI KHOẢN</div><h2 id="resultId">—</h2></div><span id="proBadge" class="badge">Chưa có PRO</span></div><div class="detail"><span>Quyền hiện tại</span><strong id="proValue">FREE</strong></div><div class="detail"><span>Ngày cấp</span><strong id="grantedAt">—</strong></div><button id="grant" class="primary">Cấp PRO vĩnh viễn</button><p class="hint">Quyền PRO vĩnh viễn không có ngày hết hạn.</p></div>
+
+      <section class="panel promo-panel">
+        <div class="section-head"><div><div class="eyebrow">PROMOTION</div><h2>Mã khuyến mãi</h2><p class="muted">Tạo mã mở tính năng riêng hoặc cấp quyền theo gói.</p></div><button id="reloadPromos" class="secondary">Làm mới</button></div>
+        <form id="promoForm">
+          <label>Loại quyền cấp
+            <select id="promoType"><option value="features">Mở một hoặc nhiều tính năng</option><option value="plan">Cấp quyền theo gói / thời hạn</option></select>
+          </label>
+          <div id="featureOptions" class="feature-box"><div class="field-title">Chọn tính năng được mở</div><div id="featureList" class="feature-list"><span class="muted">Đang tải danh mục…</span></div></div>
+          <div id="planOptions" hidden>
+            <label>Loại gói<select id="promoPlan"><option value="FREE">FREE / gói tùy chỉnh</option><option value="PRO_7D">PRO 7 ngày</option><option value="PRO_30D">PRO 30 ngày</option><option value="PRO_90D">PRO 90 ngày — toàn bộ PRO</option></select></label>
+          </div>
+          <div class="two-cols">
+            <label>Mã khuyến mãi<input id="promoCode" maxlength="40" placeholder="Ví dụ: CONTRA2027"></label>
+            <button id="generateCode" class="secondary" type="button">Tạo mã ngẫu nhiên</button>
+          </div>
+          <div class="two-cols">
+            <label>Thời hạn quyền (ngày)<input id="promoDays" type="number" min="1" max="3650" value="7" required></label>
+            <label>Giá trị gói (VNĐ)<input id="promoAmount" type="number" min="0" step="1000" value="7000" required></label>
+          </div>
+          <div class="two-cols">
+            <label>Tổng lượt đổi tối đa<input id="promoMax" type="number" min="1" value="1" required></label>
+            <label>Lượt mỗi tài khoản<input id="promoPerAccount" type="number" min="1" value="1" required></label>
+          </div>
+          <label>Hạn sử dụng mã (không bắt buộc)<input id="promoValidUntil" type="datetime-local"></label>
+          <div id="promoPreview" class="preview">Chọn loại quyền để xem trước quyền lợi.</div>
+          <button id="savePromo" class="primary" type="submit">Lưu mã khuyến mãi</button>
+          <p id="promoMessage" class="message" role="status"></p>
+        </form>
+        <div class="list-head"><h3>Mã đã tạo</h3><span class="hint">Mã được lưu trên máy chủ</span></div>
+        <div id="promoTable" class="promo-list"><p class="muted">Chưa tải danh sách mã.</p></div>
+      </section>
       <p id="actionMessage" class="message" role="status"></p>
     </section>
     <footer>ConTra Admin · Quyền truy cập được kiểm soát bởi Supabase Auth và Row Level Security.</footer>
