@@ -34,6 +34,10 @@ where email = 'admin@example.com';
 - Liệt kê mã đã tạo, sao chép mã và bật/tắt mã.
 - RLS chỉ cho tài khoản có `app_metadata.role = admin` quản lý mã; danh mục tính năng đang bật có thể được đọc công khai.
 
+## Hiển thị quyền lợi gói trong Admin
+
+Trong biểu mẫu tạo mã theo gói, Admin tải danh mục gói và bảng `contra_plan_features` trực tiếp từ Supabase. Phần mô tả ngay dưới ô chọn gói hiển thị tên gói, giá, thời hạn và các tính năng đang được gán thực tế; nếu gói chưa có feature mapping, giao diện báo rõ **Chưa gán tính năng** thay vì tự quảng cáo quyền lợi chưa cấu hình.
+
 ## Danh mục feature key ban đầu
 
 Các key đã tạo để chuẩn bị đối chiếu với app: `screen_ocr`, `screen_translate`, `translation_engines`, `subtitle_processing`, `tts_vieneu`, `voice_model_download`, `voice_cloning`.
