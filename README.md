@@ -1,19 +1,18 @@
 # ConTra Admin
 
-Trang quản trị cấp **PRO vĩnh viễn** cho tài khoản ConTra. Giao diện tĩnh chạy trên GitHub Pages và dùng Supabase Auth + Postgres RLS.
+Trang quản trị ConTra chạy trên GitHub Pages, sử dụng Supabase Auth + Postgres RLS.
 
-## Supabase project
+## Supabase
 
 - Project ref: `sfibzrpvfbvscbghbnjv`
 - URL: `https://sfibzrpvfbvscbghbnjv.supabase.co`
-- Frontend key: publishable key (được phép công khai trong trình duyệt).
-- Tuyệt đối không đưa `service_role` hoặc secret key vào repository hay APK.
+- Frontend chỉ dùng publishable key.
+- Không đưa `service_role` hoặc secret key vào repository hay APK.
 
-## Khởi tạo Admin đầu tiên
+## Khởi tạo Admin
 
-1. Mở Supabase Dashboard của project `contra-pro-admin`.
-2. Vào Authentication → Users → Add user, tạo tài khoản email/mật khẩu quản trị.
-3. Mở SQL Editor và chạy (thay email bằng email vừa tạo):
+1. Trong Supabase Dashboard → Authentication → Users, tạo tài khoản quản trị.
+2. Chạy SQL (thay email bằng email Admin):
 
 ```sql
 update auth.users
@@ -22,49 +21,39 @@ set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
 where email = 'admin@example.com';
 ```
 
-4. Đăng xuất/đăng nhập lại để nhận JWT mới có `app_metadata.role = admin`.
-5. Mở trang Admin, đăng nhập bằng tài khoản đó.
+3. Đăng xuất rồi đăng nhập lại để JWT nhận `app_metadata.role = admin`.
+4. Mở trang Admin và đăng nhập.
 
-## Chức năng
+## Chức năng hiện có trên trang web
 
-- Tìm chính xác theo mã định danh tài khoản.
-- Kiểm tra FREE / PRO.
-- Cấp PRO vĩnh viễn bằng thao tác upsert.
-- Không có chức năng thu hồi hoặc ngày hết hạn.
-- RLS chỉ cho Admin được ghi dữ liệu; public chỉ đọc trạng thái entitlement để ứng dụng có thể kiểm tra.
+- Tra cứu tài khoản theo mã định danh.
+- Xem trạng thái FREE / PRO và cấp PRO vĩnh viễn.
+- Tạo mã khuyến mãi bằng mã tự nhập hoặc mã ngẫu nhiên.
+- Mã có thể cấp một/nhiều feature key hoặc cấp quyền theo gói.
+- Cấu hình số ngày hiệu lực, giá trị tham chiếu VNĐ, tổng lượt đổi, lượt mỗi tài khoản và hạn dùng mã.
+- Liệt kê mã đã tạo, sao chép mã và bật/tắt mã.
+- RLS chỉ cho tài khoản có `app_metadata.role = admin` quản lý mã; danh mục tính năng đang bật có thể được đọc công khai.
 
-## Triển khai GitHub Pages
+## Danh mục feature key ban đầu
 
-Workflow đã được thêm tại `.github/workflows/pages.yml` và hiện thử tự bật GitHub Pages bằng `enablement: true`. Theo dõi [Actions](https://github.com/chinhly212/admin-/actions/workflows/pages.yml). Nếu bước Configure Pages vẫn báo lỗi, mở [Settings → Pages](https://github.com/chinhly212/admin-/settings/pages), chọn **Source: GitHub Actions**, rồi chạy lại workflow.
+Các key đã tạo để chuẩn bị đối chiếu với app: `screen_ocr`, `screen_translate`, `translation_engines`, `subtitle_processing`, `tts_vieneu`, `voice_model_download`, `voice_cloning`.
 
-Sau khi deploy thành công, trang sẽ ở: https://chinhly212.github.io/admin-/
+**Chưa gán các key này vào gói 15k/50k/130k.** Cần hoàn tất đối chiếu điểm gọi tính năng trong app trước khi bật khóa/mở thật. Gói 130k/90 ngày được xác nhận là toàn bộ PRO; mapping 15k và 50k vẫn cần chốt.
 
-## Lưu ý tích hợp Android
+## Trạng thái backend và tích hợp app
 
-Repository Contra hiện đang là bản phục hồi/decompile, chưa phải dự án Android Gradle build được. Trang quản trị và bảng entitlement đã được tạo riêng; chưa thay đổi APK. Để bật PRO trong app, cần khôi phục project Gradle, xác định chính xác luồng tạo/đọc account ID hiện tại rồi tích hợp truy vấn `contra_entitlements` chỉ đọc theo `account_id`. Không được giả định ID hoặc thay luồng đăng nhập hiện tại.
+Đã tạo các bảng `contra_feature_catalog`, `contra_plan_features`, `contra_account_feature_grants`, `contra_promo_codes`, `contra_promo_redemptions`; RLS bật. RPC `apply_contra_promo_code` xử lý kiểm tra mã, giới hạn lượt và cấp quyền trong transaction, chỉ `service_role` được gọi.
+
+Chưa mở endpoint đổi mã cho ứng dụng: APK hiện lưu member ID theo luồng license cũ và chưa có danh tính backend được xác thực ở Supabase. Không được cho app tự gửi một account ID tùy ý rồi cấp quyền, vì người khác có thể giả mạo ID. Cần tích hợp xác minh danh tính/thiết bị hiện tại trước khi công khai API đổi mã.
+
+Repository Contra hiện là bản phục hồi/decompile, chưa có Android Gradle project hoàn chỉnh. Admin web đã được cập nhật; **APK ConTra chưa được thay đổi** và chưa có màn hình chọn gói/nhập mã trong app.
+
+## GitHub Pages
+
+Trang: https://chinhly212.github.io/admin/
+
+Workflow: https://github.com/chinhly212/admin-/actions/workflows/pages.yml
 
 ## Android Admin APK
 
-Native Android app source is in `app/` (package: `com.chinhly.contraadmin`).
-It uses the same Supabase Auth account and checks `app_metadata.role = admin`.
-The app can look up an account ID and grant permanent PRO; it has no revoke action.
-
-### Build on GitHub
-
-Every push that changes the Android app or its Gradle files runs:
-[Build ConTra Admin APK](https://github.com/chinhly212/admin-/actions/workflows/android-apk.yml).
-
-To build manually:
-1. Open the Actions tab.
-2. Select **Build ConTra Admin APK**.
-3. Choose **Run workflow**.
-4. Open the successful run and download artifact **ConTra-Admin-debug**.
-5. Extract the ZIP and install `app-debug.apk` on Android.
-
-Latest verified build:
-- Workflow run: https://github.com/chinhly212/admin-/actions/runs/47733127440
-- Artifact: `ConTra-Admin-debug`
-- APK package: `com.chinhly.contraadmin`
-- Build type: debug-signed APK (GitHub runner signing key; not a release/update signing identity).
-
-The APK is suitable for testing/installing. For future in-place updates without uninstalling, configure a persistent release keystore in GitHub Actions Secrets and use the same keystore for every release build.
+Native Android app source ở `app/` (package `com.chinhly.contraadmin`). Workflow build: https://github.com/chinhly212/admin-/actions/workflows/android-apk.yml.
