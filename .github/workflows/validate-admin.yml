@@ -22,11 +22,12 @@ jobs:
           node-version: '22'
       - name: Check Admin JavaScript syntax
         run: node --input-type=module --check < app.js
-      - name: Verify account-link flow wiring
+      - name: Verify admin-code flow wiring
         shell: bash
         run: |
           set -euo pipefail
-          grep -F 'id="createClaim"' index.html
-          grep -F 'contra-admin-create-account-claim' app.js
-          grep -F 'ttl_minutes:30' app.js
+          grep -F 'id="adminCode"' index.html
+          grep -F 'admin_code:adminCode()' app.js
           grep -F 'contra-admin-grant-pro' app.js
+          grep -F 'action,account_id' app.js
+          ! grep -F 'signInWithPassword' app.js
