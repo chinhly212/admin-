@@ -1,16 +1,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 const SUPABASE_URL="https://sfibzrpvfbvscbghbnjv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Bsm_P8Cs6Nt32ajDPImNZw_lFOyd2dS";
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const FUNCTIONS_URL=SUPABASE_URL+"/functions/v1/contra-admin-grant-pro";
 const $=id=>document.getElementById(id);
 let selectedAccountId=null;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="message "+type;}
 function adminCode(){return $("adminCode").value.trim();}
 async function callAdmin(action,account_id){
   if(!adminCode()){message("authMessage","Hãy nhập mã quản trị.","error");throw new Error("MISSING_ADMIN_CODE");}
-  const {data,error}=await supabase.functions.invoke("contra-admin-grant-pro",{body:{action,account_id,admin_code:adminCode()}});
-  if(error)throw new Error(error.message);
-  if(!data?.ok)throw new Error(data?.error==="INVALID_ADMIN_CODE"?"Mã quản trị không đúng.":(data?.detail||data?.error||"Yêu cầu thất bại."));
+  const response=await fetch(FUNCTIONS_URL,{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,account_id,admin_code:adminCode()})});
+  const data=await response.json().catch(()=>({error:"INVALID_RESPONSE"}));
+  if(!response.ok||!data?.ok)throw new Error(data?.error==="INVALID_ADMIN_CODE"?"Mã quản trị không đúng.":(data?.detail||data?.error||"Yêu cầu thất bại."));
   message("authMessage","Mã quản trị hợp lệ.","success");
   return data.entitlement;
 }
