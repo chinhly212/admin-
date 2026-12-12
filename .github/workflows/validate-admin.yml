@@ -1,0 +1,32 @@
+name: Validate ConTra Admin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Admin JavaScript syntax
+        run: node --input-type=module --check < app.js
+      - name: Verify account-link flow wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -F 'id="createClaim"' index.html
+          grep -F 'contra-admin-create-account-claim' app.js
+          grep -F 'ttl_minutes:30' app.js
+          grep -F 'contra-admin-grant-pro' app.js
